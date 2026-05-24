@@ -183,6 +183,7 @@ struct gguf_kv {
             return ne;
         }
         const size_t type_size = gguf_type_size(type);
+        GGML_ASSERT(type_size > 0);
         GGML_ASSERT(data.size() % type_size == 0);
         const size_t ne = data.size() / type_size;
         GGML_ASSERT(is_array || ne == 1);
@@ -197,6 +198,7 @@ struct gguf_kv {
             return data_string[i];
         }
         const size_t type_size = gguf_type_size(type);
+        GGML_ASSERT(type_size > 0);
         GGML_ASSERT(data.size() % type_size == 0);
         GGML_ASSERT(data.size() >= (i+1)*type_size);
         return reinterpret_cast<const T *>(data.data())[i];
@@ -204,6 +206,7 @@ struct gguf_kv {
 
     void cast(const enum gguf_type new_type) {
         const size_t new_type_size = gguf_type_size(new_type);
+        GGML_ASSERT(new_type_size > 0);
         GGML_ASSERT(data.size() % new_type_size == 0);
         type = new_type;
     }
@@ -937,6 +940,7 @@ size_t gguf_get_arr_n(const struct gguf_context * ctx, int64_t key_id) {
     }
 
     const size_t type_size = gguf_type_size(ctx->kv[key_id].type);
+    GGML_ASSERT(type_size > 0);
     GGML_ASSERT(ctx->kv[key_id].data.size() % type_size == 0);
     return ctx->kv[key_id].data.size() / type_size;
 }

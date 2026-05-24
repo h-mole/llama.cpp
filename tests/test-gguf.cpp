@@ -1313,6 +1313,48 @@ static std::pair<int, int> test_gguf_set_kv(ggml_backend_dev_t dev, const unsign
     return std::make_pair(npass, ntest);
 }
 
+static std::pair<int, int> test_gguf_set_arr_data_types() {
+    int npass = 0;
+    int ntest = 0;
+
+    struct gguf_context * ctx = gguf_init_empty();
+
+    {
+        std::vector<int32_t> data = { 1, 2, 3, 4 };
+        gguf_set_arr_data(ctx, "test_arr", GGUF_TYPE_INT32, data.data(), data.size());
+
+        const int64_t key_id = gguf_find_key(ctx, "test_arr");
+
+        printf("%s: set_and_get_arr_data: ", __func__);
+        if (key_id < 0 || gguf_get_arr_type(ctx, key_id) != GGUF_TYPE_INT32 || gguf_get_arr_n(ctx, key_id) != 4) {
+            printf("\033[1;31mFAIL\033[0m\n");
+        } else {
+            printf("\033[1;32mOK\033[0m\n");
+            npass++;
+        }
+        ntest++;
+    }
+
+    {
+        std::vector<const char *> data = { "hello", "world" };
+        gguf_set_arr_str(ctx, "test_arr_str", data.data(), data.size());
+
+        const int64_t key_id = gguf_find_key(ctx, "test_arr_str");
+
+        printf("%s: set_and_get_arr_str: ", __func__);
+        if (key_id < 0 || gguf_get_kv_type(ctx, key_id) != GGUF_TYPE_ARRAY || gguf_get_arr_type(ctx, key_id) != GGUF_TYPE_STRING || gguf_get_arr_n(ctx, key_id) != 2) {
+            printf("\033[1;31mFAIL\033[0m\n");
+        } else {
+            printf("\033[1;32mOK\033[0m\n");
+            npass++;
+        }
+        ntest++;
+    }
+
+    gguf_free(ctx);
+    return std::make_pair(npass, ntest);
+}
+
 static void print_usage() {
     printf("usage: test-gguf [seed]\n");
     printf("  if no seed is unspecified then a random seed is used\n");
@@ -1335,6 +1377,12 @@ int main(int argc, char ** argv) {
     int ntest = 0;
     {
         std::pair<int, int> result = test_handcrafted_file(seed);
+        npass += result.first;
+        ntest += result.second;
+    }
+
+    {
+        std::pair<int, int> result = test_gguf_set_arr_data_types();
         npass += result.first;
         ntest += result.second;
     }
